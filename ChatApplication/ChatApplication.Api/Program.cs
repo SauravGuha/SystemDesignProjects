@@ -2,13 +2,15 @@
 using ChatApplication.Api.Middleware;
 using ChatApplication.Api.Persistence;
 using ChatApplication.Api.Services;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 
 namespace ChatApplication.Api;
 
 public class Program
 {
-    public static void Main(string[] args)
+    public static async Task Main(string[] args)
     {
         var builder = WebApplication.CreateBuilder(args);
 
@@ -23,6 +25,28 @@ public class Program
         });
         builder.Services.AddScoped<ConversationService>();
         builder.Services.AddSingleton<ExceptionHandlerMiddleware>();
+        builder.Services.AddCors(options =>
+        {
+            options.AddDefaultPolicy(pb =>
+            {
+                pb.AllowAnyHeader()
+                .AllowAnyMethod()
+                .AllowAnyOrigin();
+            });
+        });
+        builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+        .AddJwtBearer(options =>
+        {
+            options.Authority = "http://localhost:8080/realms/chatapp";
+            options.RequireHttpsMetadata = !builder.Environment.IsDevelopment();
+            options.TokenValidationParameters.ValidAudience = "chat-api";
+        });
+        builder.Services.AddAuthorization(configure =>
+        {
+            configure.DefaultPolicy = new AuthorizationPolicyBuilder(JwtBearerDefaults.AuthenticationScheme)
+            .RequireAuthenticatedUser()
+            .Build();
+        });
 
         var app = builder.Build();
 
@@ -35,17 +59,22 @@ public class Program
         if (!app.Environment.IsDevelopment())
             app.UseHttpsRedirection();
 
+        app.UseCors();
         app.UseMiddleware<ExceptionHandlerMiddleware>();
+        app.UseAuthentication();
         app.UseAuthorization();
 
-        app.MapControllers();
+        app.MapControllers()
+        .RequireAuthorization();
 
         using (var scope = app.Services.CreateScope())
         {
             var dbContext = scope.ServiceProvider.GetRequiredService<ChatApplicationDbContext>();
-            ChatDbSeeder.SeedAsync(dbContext)
-            .GetAwaiter()
-            .GetResult();
+            if (app.Environment.IsDevelopment())
+            {
+                await dbContext.Database.MigrateAsync();
+                //ChatDbSeeder.SeedAsync(dbContext).GetAwaiter().GetResult();
+            }
         }
 
         app.Run();

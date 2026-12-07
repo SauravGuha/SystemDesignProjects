@@ -177,7 +177,6 @@ public class ConversationService
         }
     }
 
-
     public async Task<IEnumerable<ConversationResponse>> UserConversations(string userId, CancellationToken token)
     {
         var result = new List<ConversationResponse>();
@@ -194,6 +193,8 @@ public class ConversationService
             CreatedBy = r.Key.CreatedBy,
             Name = r.Key.Name,
             CreatedAt = r.Key.CreatedAt,
+            DirectConversationUser1Id = r.Key.DirectConversationUser1Id,
+            DirectConversationUser2Id = r.Key.DirectConversationUser2Id,
             ConversationMemberResponses = r.Select(e => new ConversationMemberResponse
             {
                 JoinedAt = e.cm.JoinedAt,
@@ -211,8 +212,8 @@ public class ConversationService
             throw new KeyNotFoundException("One or both users do not exist.");
         else
         {
-            var userId1 = user1.CompareTo(user2) > 0 ? user1 : user2;
-            var userId2 = user1.CompareTo(user2) > 0 ? user2 : user1;
+            var userId1 = user1.CompareTo(user2) > 0 ? user2 : user1;
+            var userId2 = user1.CompareTo(user2) > 0 ? user1 : user2;
             var conversation = FindDirect(userId1, userId2);
             if (conversation != null)
             {

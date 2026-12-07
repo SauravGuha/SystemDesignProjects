@@ -1,0 +1,36 @@
+services:
+  mssql:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: mssql
+    hostname: mssql
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "@Bcd.1234"
+      MSSQL_MEMORY_LIMIT_MB: "1224"
+    ports:
+      - "9433:1433"
+    cpus: 1.0
+    mem_limit: 1224m
+    volumes:
+      - sqlserverdata:/var/opt/mssql
+    restart: unless-stopped
+
+  chatappapi:
+    build:
+      context: ./ChatApplication.Api
+      dockerfile: Dockerfile
+    container_name: chatappapi
+    cpus: 1.0
+    mem_limit: 512m
+    depends_on:
+      - mssql
+    ports:
+      - "9000:8080"
+      - "9001:443"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=DEVELOPMENT
+      - ASPNETCORE_URLS=http://+:8080
+      - ConnectionStrings__chatappdb=Server=mssql,1433;Database=chatappdb;User Id=sa;Password=@Bcd.1234;TrustServerCertificate=True
+
+volumes:
+  sqlserverdata:

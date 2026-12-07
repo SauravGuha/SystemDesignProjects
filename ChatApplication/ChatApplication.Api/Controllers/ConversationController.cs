@@ -37,14 +37,12 @@ public class ConversationController : ControllerBase
         return Ok(conversation);
     }
 
-
     [HttpGet("{userid}")]
     public async Task<IActionResult> GetConversations(string userid, CancellationToken token)
     {
         var result = await conversationService.UserConversations(userid, token);
         return Ok(result);
     }
-
 
     [HttpGet("message/{userId}/{userId2}")]
     public async Task<IActionResult> GetMessages(Guid userId, Guid userId2, CancellationToken token,

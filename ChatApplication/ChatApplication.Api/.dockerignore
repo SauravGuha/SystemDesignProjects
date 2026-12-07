@@ -1,0 +1,22 @@
+# Build output
+**/bin/
+**/obj/
+**/out/
+**/publish/
+
+# IDE and source control files
+.git/
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+
+# Test and diagnostic output
+TestResults/
+*.log
+*.trx
+
+# Local-only files
+*.local
+*.http
