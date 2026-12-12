@@ -1,6 +1,7 @@
 
 using ChatApplication.Api.Models.DTOs;
 using ChatApplication.Api.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Primitives;
 
@@ -37,6 +38,7 @@ public class ConversationController : ControllerBase
         return Ok(conversation);
     }
 
+    [Authorize(Policy = "ChatUserOnly")]
     [HttpGet("{userid}")]
     public async Task<IActionResult> GetConversations(string userid, CancellationToken token)
     {

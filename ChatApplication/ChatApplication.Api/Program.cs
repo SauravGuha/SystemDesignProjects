@@ -1,4 +1,5 @@
 
+using ChatApplication.Api.Authorization;
 using ChatApplication.Api.Middleware;
 using ChatApplication.Api.Persistence;
 using ChatApplication.Api.Services;
@@ -41,11 +42,14 @@ public class Program
             options.RequireHttpsMetadata = !builder.Environment.IsDevelopment();
             options.TokenValidationParameters.ValidAudience = "chat-api";
         });
+        builder.Services.AddSingleton<IAuthorizationHandler, ChatApiRoleHandler>();
         builder.Services.AddAuthorization(configure =>
         {
-            configure.DefaultPolicy = new AuthorizationPolicyBuilder(JwtBearerDefaults.AuthenticationScheme)
-            .RequireAuthenticatedUser()
-            .Build();
+            configure.AddPolicy("ChatUserOnly", configurePolicy =>
+            {
+                configurePolicy.RequireAuthenticatedUser();
+                configurePolicy.AddRequirements(new ChatApiRoleRequirement("chat-user"));
+            });
         });
 
         var app = builder.Build();
